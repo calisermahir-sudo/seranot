@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "SeraNot — Akıllı Sera Staj Asistanı",
+  "short_name": "SeraNot",
+  "description": "Topraksız domates seralarında çevrimdışı çalışan VPD hesaplayıcı, EC/pH drenaj kaydı, gözlem notları ve staj raporu uygulaması.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F5F2",
+  "theme_color": "#146C38",
+  "categories": ["utilities", "productivity", "agriculture"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

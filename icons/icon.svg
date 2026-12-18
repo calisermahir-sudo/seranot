@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SeraNot logosu">
+  <rect width="128" height="128" rx="28" fill="#146C38"/>
+  <circle cx="64" cy="64" r="44" fill="#E8F5EC"/>
+  <ellipse cx="64" cy="71" rx="30" ry="26" fill="#DC2626"/>
+  <ellipse cx="50" cy="62" rx="6.5" ry="9" fill="#FFFFFF" opacity="0.35"/>
+  <path d="M64 46 L42 35 L48 51 Z" fill="#16A34A"/>
+  <path d="M64 46 L86 35 L80 51 Z" fill="#16A34A"/>
+  <path d="M64 45 L57 56 L71 56 Z" fill="#146C38"/>
+  <path d="M64 46 L66 30" stroke="#14532D" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M92 73 C102 84, 102 96, 92 96 C82 96, 82 84, 92 73 Z" fill="#0284C7" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>
