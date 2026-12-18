@@ -1,18 +1,46 @@
-/* SeraNot — LocalStorage Kalıcı Depolama, Yedekleme (JSON) ve Örnek Veri Modülü */
+/* SeraNot — LocalStorage Kalıcı Depolama, Ortam/Tesis Profili ve JSON Yedekleme */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'seranot_data_v1';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
+
+  const VALID_SUBSTRATES = ['kokopit', 'tasyunu', 'perlit', 'pomza', 'leca', 'nft', 'ozel'];
+  const VALID_SEASONS = ['kis', 'bahar', 'yaz'];
+  const VALID_SYSTEMS = ['acik', 'sinirli', 'kapali'];
+  const VALID_CATS = ['Hastalık/Zararlı', 'İklim', 'Sulama', 'Bakım', 'Kalite/Hasat', 'Tesis/Enerji'];
 
   function createEmptyState() {
     return {
       version: SCHEMA_VERSION,
+      facility: {
+        name: 'Sultan Sera',
+        areaM2: 79400,
+        substrate: 'kokopit',
+        season: 'bahar',
+        waterSystem: 'kapali',
+        customSubstrate: {
+          name: 'Kokopit + Perlit (70:30)',
+          drainMin: 20,
+          drainMax: 30,
+          phInMin: 5.5,
+          phInMax: 6.0,
+          phDrainMin: 5.5,
+          phDrainMax: 6.5,
+          ecDeltaWarn: 1.5
+        },
+        unverifiedNotes: {
+          geoTempFlowMwt: '',
+          automationBrand: '',
+          roUvRecycle: '',
+          co2System: ''
+        }
+      },
       vpdPrefs: {
-        airTemp: '24',
-        rh: '55',
+        airTemp: '25',
+        rh: '65',
         leafOffset: '-2',
-        stage: 'vejetatif'
+        stage: 'meyve'
       },
       ecRecords: [],
       notes: [],
@@ -30,12 +58,45 @@
     const base = createEmptyState();
     if (!raw || typeof raw !== 'object') return base;
 
+    if (raw.facility && typeof raw.facility === 'object') {
+      const f = raw.facility;
+      base.facility.name = String(f.name || base.facility.name).trim().slice(0, 80);
+      base.facility.areaM2 = Number.isFinite(Number(f.areaM2)) && Number(f.areaM2) > 0 ? Number(f.areaM2) : 79400;
+      base.facility.substrate = VALID_SUBSTRATES.includes(f.substrate) ? f.substrate : 'kokopit';
+      base.facility.season = VALID_SEASONS.includes(f.season) ? f.season : 'bahar';
+      base.facility.waterSystem = VALID_SYSTEMS.includes(f.waterSystem) ? f.waterSystem : 'kapali';
+
+      if (f.customSubstrate && typeof f.customSubstrate === 'object') {
+        const cs = f.customSubstrate;
+        base.facility.customSubstrate = {
+          name: String(cs.name || base.facility.customSubstrate.name).trim().slice(0, 60),
+          drainMin: Number.isFinite(Number(cs.drainMin)) ? Number(cs.drainMin) : 20,
+          drainMax: Number.isFinite(Number(cs.drainMax)) ? Number(cs.drainMax) : 30,
+          phInMin: Number.isFinite(Number(cs.phInMin)) ? Number(cs.phInMin) : 5.5,
+          phInMax: Number.isFinite(Number(cs.phInMax)) ? Number(cs.phInMax) : 6.0,
+          phDrainMin: Number.isFinite(Number(cs.phDrainMin)) ? Number(cs.phDrainMin) : 5.5,
+          phDrainMax: Number.isFinite(Number(cs.phDrainMax)) ? Number(cs.phDrainMax) : 6.5,
+          ecDeltaWarn: Number.isFinite(Number(cs.ecDeltaWarn)) ? Number(cs.ecDeltaWarn) : 1.5
+        };
+      }
+
+      if (f.unverifiedNotes && typeof f.unverifiedNotes === 'object') {
+        const u = f.unverifiedNotes;
+        base.facility.unverifiedNotes = {
+          geoTempFlowMwt: String(u.geoTempFlowMwt || '').slice(0, 120),
+          automationBrand: String(u.automationBrand || '').slice(0, 120),
+          roUvRecycle: String(u.roUvRecycle || '').slice(0, 120),
+          co2System: String(u.co2System || '').slice(0, 120)
+        };
+      }
+    }
+
     if (raw.vpdPrefs && typeof raw.vpdPrefs === 'object') {
       base.vpdPrefs = {
         airTemp: String(raw.vpdPrefs.airTemp ?? base.vpdPrefs.airTemp),
         rh: String(raw.vpdPrefs.rh ?? base.vpdPrefs.rh),
         leafOffset: String(raw.vpdPrefs.leafOffset ?? base.vpdPrefs.leafOffset),
-        stage: ['fide', 'vejetatif', 'meyve'].includes(raw.vpdPrefs.stage) ? raw.vpdPrefs.stage : 'vejetatif'
+        stage: ['fide', 'vejetatif', 'meyve'].includes(raw.vpdPrefs.stage) ? raw.vpdPrefs.stage : 'meyve'
       };
     }
 
@@ -46,6 +107,10 @@
           id: String(r.id || generateId('ec')),
           timestamp: String(r.timestamp),
           location: String(r.location || 'Genel').trim().slice(0, 80),
+          substrateId: VALID_SUBSTRATES.includes(r.substrateId) ? r.substrateId : base.facility.substrate,
+          substrateLabel: r.substrateLabel ? String(r.substrateLabel).trim().slice(0, 60) : '',
+          seasonId: VALID_SEASONS.includes(r.seasonId) ? r.seasonId : base.facility.season,
+          radiationJcm2: Number.isFinite(Number(r.radiationJcm2)) && r.radiationJcm2 !== '' && r.radiationJcm2 !== null ? Number(r.radiationJcm2) : null,
           waterInL: Number(r.waterInL),
           ecIn: Number(r.ecIn),
           phIn: Number(r.phIn),
@@ -57,15 +122,15 @@
     }
 
     if (Array.isArray(raw.notes)) {
-      const validCats = ['Hastalık/Zararlı', 'İklim', 'Sulama', 'Bakım'];
       base.notes = raw.notes
         .filter((n) => n && typeof n === 'object' && n.timestamp && n.description)
         .map((n) => ({
           id: String(n.id || generateId('nt')),
           timestamp: String(n.timestamp),
-          category: validCats.includes(n.category) ? n.category : 'Bakım',
+          category: VALID_CATS.includes(n.category) ? n.category : 'Bakım',
           location: String(n.location || 'Genel').trim().slice(0, 80),
-          description: String(n.description).trim().slice(0, 800),
+          substrateLabel: n.substrateLabel ? String(n.substrateLabel).trim().slice(0, 60) : '',
+          description: String(n.description).trim().slice(0, 1000),
           urgent: Boolean(n.urgent)
         }));
     }
@@ -123,16 +188,16 @@
   }
 
   function exportJsonText(state) {
-    const payload = {
+    return JSON.stringify({
       app: 'SeraNot',
       version: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
+      facility: state.facility,
       vpdPrefs: state.vpdPrefs,
       settings: state.settings,
       ecRecords: state.ecRecords,
       notes: state.notes
-    };
-    return JSON.stringify(payload, null, 2);
+    }, null, 2);
   }
 
   function parseImportedJson(jsonText, currentState) {
@@ -140,8 +205,8 @@
     if (!parsed || typeof parsed !== 'object') {
       throw new Error('Geçersiz JSON dosyası.');
     }
-    if (!Array.isArray(parsed.ecRecords) && !Array.isArray(parsed.notes)) {
-      throw new Error('Dosyada EC/pH veya gözlem kaydı bulunamadı.');
+    if (!Array.isArray(parsed.ecRecords) && !Array.isArray(parsed.notes) && !parsed.facility) {
+      throw new Error('Dosyada SeraNot verisi bulunamadı.');
     }
     const incoming = sanitizeState(parsed);
 
@@ -166,6 +231,7 @@
     return {
       nextState: {
         ...currentState,
+        facility: parsed.facility ? incoming.facility : currentState.facility,
         ecRecords: Array.from(ecById.values()),
         notes: Array.from(noteById.values())
       },
@@ -184,83 +250,78 @@
         {
           id: 'demo_ec_1',
           timestamp: fmt(now - 26 * h),
-          location: 'Tünel 1 - Sıra 3',
+          location: 'Blok A - Sıra 4',
+          substrateId: 'kokopit',
+          substrateLabel: 'Kokopit',
+          seasonId: 'bahar',
+          radiationJcm2: 920,
           waterInL: 4.0,
           ecIn: 2.60,
           phIn: 5.75,
           drainL: 0.95,
           drainEc: 3.45,
           drainPh: 6.10,
-          note: 'Sabah ilk drenaj kontrolü'
+          note: 'Sabah radyasyon pulse ölçümü'
         },
         {
           id: 'demo_ec_2',
-          timestamp: fmt(now - 20 * h),
-          location: 'Tünel 1 - Sıra 3',
-          waterInL: 4.5,
-          ecIn: 2.65,
-          phIn: 5.80,
-          drainL: 1.20,
-          drainEc: 3.80,
+          timestamp: fmt(now - 18 * h),
+          location: 'Blok A - Sıra 4',
+          substrateId: 'tasyunu',
+          substrateLabel: 'Taşyünü',
+          seasonId: 'yaz',
+          radiationJcm2: 1450,
+          waterInL: 4.6,
+          ecIn: 2.60,
+          phIn: 5.70,
+          drainL: 1.45,
+          drainEc: 3.70,
           drainPh: 6.05,
-          note: 'Öğle güneşlenmesi sonrası'
+          note: 'Deneme parseli — taşyünü hızlı EC tepkisi'
         },
         {
           id: 'demo_ec_3',
-          timestamp: fmt(now - 4 * h),
-          location: 'Tünel 2 - Sıra 1',
+          timestamp: fmt(now - 3 * h),
+          location: 'Blok B - Sıra 2',
+          substrateId: 'perlit',
+          substrateLabel: 'Perlit',
+          seasonId: 'yaz',
+          radiationJcm2: 1620,
           waterInL: 4.2,
-          ecIn: 2.70,
-          phIn: 5.70,
-          drainL: 0.55,
+          ecIn: 2.65,
+          phIn: 5.75,
+          drainL: 0.80,
           drainEc: 4.65,
           drainPh: 6.25,
-          note: 'Drenaj düşük kaldı, sıra sonu kontrol edilecek'
-        },
-        {
-          id: 'demo_ec_4',
-          timestamp: fmt(now - 1 * h),
-          location: 'Tünel 2 - Sıra 1',
-          waterInL: 4.8,
-          ecIn: 2.55,
-          phIn: 5.72,
-          drainL: 1.35,
-          drainEc: 4.25,
-          drainPh: 6.15,
-          note: 'Ek yıkama sulaması sonrası iyileşme'
+          note: 'Drenaj hedef altında, pulse sıklığı artırılacak'
         }
       ],
       notes: [
         {
           id: 'demo_nt_1',
-          timestamp: fmt(now - 24 * h),
-          category: 'Bakım',
-          location: 'Tünel 1 - Sıra 1–4',
-          description: 'Koltuk alma ve ipe sarma işlemleri tamamlandı. Tepe sürgünleri sağlıklı.',
+          timestamp: fmt(now - 22 * h),
+          category: 'Kalite/Hasat',
+          location: 'Blok A - Tüm hat',
+          substrateLabel: 'Kokopit',
+          description: 'Bombus kovan kontrolü yapıldı, çiçek tutumu düzenli. Salkım Brix örneklemesi ortalama 5,4.',
           urgent: false
         },
         {
           id: 'demo_nt_2',
-          timestamp: fmt(now - 18 * h),
+          timestamp: fmt(now - 14 * h),
           category: 'Hastalık/Zararlı',
-          location: 'Tünel 1 - Sıra 7',
-          description: 'Sarı yapışkan tuzakta 6 adet beyazsinek görüldü. Alt yaprak kontrolü yapıldı.',
+          location: 'Blok B - Sıra 7',
+          substrateLabel: 'Perlit',
+          description: 'Sarı yapışkan tuzakta beyazsinek gözlemi; biyolojik mücadele faydalı böcek yoğunluğu kontrol edildi (sıfır kalıntı).',
           urgent: true
         },
         {
           id: 'demo_nt_3',
-          timestamp: fmt(now - 3.5 * h),
-          category: 'Sulama',
-          location: 'Tünel 2 - Sıra 1',
-          description: 'Sıra sonundaki 3 adet damlatıcıda kireçlenme/tıkanıklık tespit edildi, temizlendi.',
-          urgent: true
-        },
-        {
-          id: 'demo_nt_4',
-          timestamp: fmt(now - 0.5 * h),
+          timestamp: fmt(now - 2 * h),
           category: 'İklim',
-          location: 'Tünel 1 - Orta',
-          description: 'Öğleden sonra nem %50 altına indi, çatı havalandırması %40 seviyesine çekildi.',
+          location: 'Blok A - Orta',
+          substrateLabel: 'Taşyünü',
+          description: '12 periyot stratejisinde gün batımı sıcaklık düşüşü takip edildi; VPD 1,05 kPa dengeli.',
           urgent: false
         }
       ]

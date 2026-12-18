@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#146C38">
-  <meta name="description" content="Topraksız domates seralarında çevrimdışı çalışan VPD hesaplayıcı, EC/pH drenaj takibi, gözlem notları ve staj raporu uygulaması.">
+  <meta name="description" content="Sultan Sera ve topraksız domates seraları için değiştirilebilir substratlı, çevrimdışı çalışan VPD, EC/pH, A–B stok, asit nötralizasyon, CU ve staj raporu PWA uygulaması.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SeraNot">
-  <title>SeraNot — Akıllı Sera Staj Asistanı</title>
+  <title>SeraNot — Akıllı Sera Mühendislik Asistanı</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -21,100 +21,104 @@
     <!-- Üst Başlık -->
     <header class="app-header">
       <div class="brand">
-        <img src="./icons/icon.svg" alt="" class="brand-icon" width="32" height="32">
+        <img src="./icons/icon.svg" alt="" class="brand-icon" width="34" height="34">
         <div class="brand-text">
           <h1 id="headerTitle" class="header-title">VPD Hesapla</h1>
-          <span class="header-sub">SeraNot · Topraksız Domates</span>
+          <span class="header-sub">
+            <span id="connDot" class="conn-dot-inline" aria-hidden="true"></span>
+            <span id="connLabel">Çevrimdışı</span> · <span id="headerFacility">Sultan Sera</span>
+          </span>
         </div>
       </div>
-      <div id="connBadge" class="conn-badge" role="status" aria-live="polite" title="Veriler cihazınızın tarayıcısında saklanır">
-        <span class="conn-dot" aria-hidden="true"></span>
-        <span id="connLabel">Çevrimdışı Hazır</span>
-      </div>
+      <button type="button" id="openFacilityBtn" class="medium-pill" aria-label="Topraksız tarım ortamı ve tesis ayarlarını değiştir">
+        <span id="headerSubName">Kokopit</span>
+        <svg class="pill-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
     </header>
 
     <!-- Ana İçerik -->
     <main class="app-main" id="appMain">
       <!-- ===================== 1. SEKME: VPD HESAPLA ===================== -->
       <section id="tab-vpd" class="tab-panel is-active" role="tabpanel" aria-labelledby="nav-vpd">
-        <!-- Gelişim Dönemi -->
         <div class="card compact-card">
           <div class="section-row">
             <span class="field-label">Domates Gelişim Dönemi</span>
-            <span id="vpdTargetLabel" class="target-pill">Hedef: 0,80 – 1,10 kPa</span>
+            <span id="vpdTargetLabel" class="target-pill">Hedef: 0,80 – 1,20 kPa</span>
           </div>
           <div class="segmented" role="group" aria-label="Domates gelişim dönemi">
-            <button type="button" class="seg-btn" data-stage="fide">Fide</button>
-            <button type="button" class="seg-btn is-active" data-stage="vejetatif">Vejetatif</button>
-            <button type="button" class="seg-btn" data-stage="meyve">Çiçek / Meyve</button>
+            <button type="button" class="seg-btn" data-stage="fide">Fide / Kökl.</button>
+            <button type="button" class="seg-btn" data-stage="vejetatif">Vejetatif</button>
+            <button type="button" class="seg-btn is-active" data-stage="meyve">Çiçek / Meyve</button>
           </div>
         </div>
 
-        <!-- VPD Sonuç Kartı -->
         <div id="vpdStatusCard" class="card vpd-hero status-ideal" aria-live="polite">
           <div class="vpd-hero-top">
             <div>
               <div class="vpd-caption">YAPRAK – HAVA VPD</div>
               <div class="vpd-value-row">
-                <span id="vpdValue" class="vpd-value">1,00</span>
+                <span id="vpdValue" class="vpd-value">0,75</span>
                 <span class="vpd-unit">kPa</span>
               </div>
             </div>
             <div class="vpd-badge-wrap">
-              <span id="vpdBadge" class="status-badge">İDEAL</span>
-              <span id="vpdHeadline" class="vpd-headline">İdeal Aralıkta</span>
+              <span id="vpdBadge" class="status-badge">UYARI</span>
+              <span id="vpdHeadline" class="vpd-headline">Düşük VPD</span>
             </div>
           </div>
 
-          <!-- Spektrum Çubuğu -->
           <div class="vpd-gauge" aria-hidden="true">
             <div id="vpdGaugeBar" class="vpd-gauge-bar">
-              <span id="vpdGaugeMarker" class="vpd-gauge-marker" style="left: 45%"></span>
+              <span id="vpdGaugeMarker" class="vpd-gauge-marker" style="left: 30%"></span>
             </div>
             <div class="vpd-gauge-ticks">
               <span>0,0</span>
-              <span id="vpdTickMid">1,1</span>
-              <span id="vpdTickMax">2,2 kPa</span>
+              <span id="vpdTickMid">1,3</span>
+              <span id="vpdTickMax">2,6 kPa</span>
             </div>
           </div>
 
-          <p id="vpdTip" class="vpd-tip">Kuvvetli gövde, yaprak gelişimi ve düzenli besin alımı için ideal aralık.</p>
+          <p id="vpdTip" class="vpd-tip"></p>
 
-          <!-- İkincil Metrikler -->
-          <div class="vpd-submetrics">
+          <div class="vpd-submetrics submetrics-4">
             <div class="submetric">
-              <span class="submetric-label">Yaprak Sıc.</span>
-              <strong id="vpdLeafTemp" class="submetric-val">22,0 °C</strong>
-            </div>
-            <div class="submetric">
-              <span class="submetric-label">Çiğ Noktası</span>
-              <strong id="vpdDewPoint" class="submetric-val">14,4 °C</strong>
+              <span class="submetric-label">Yaprak</span>
+              <strong id="vpdLeafTemp" class="submetric-val">23,0 °C</strong>
             </div>
             <div class="submetric">
               <span class="submetric-label">Hava VPD</span>
-              <strong id="vpdAirVpd" class="submetric-val">1,34 kPa</strong>
+              <strong id="vpdAirVpd" class="submetric-val">1,11 kPa</strong>
+            </div>
+            <div class="submetric">
+              <span class="submetric-label">Çiğ Nokt.</span>
+              <strong id="vpdDewPoint" class="submetric-val">18,0 °C</strong>
+            </div>
+            <div class="submetric">
+              <span class="submetric-label">eₛ / eₐ</span>
+              <strong id="vpdPressures" class="submetric-val">3,17/2,06</strong>
             </div>
           </div>
         </div>
 
-        <!-- Giriş Kontrolleri (+/- dokunmatik butonlu) -->
         <div class="card">
           <div class="stepper-field">
-            <label for="vpdAirTemp" class="field-label">Hava Sıcaklığı (°C)</label>
-            <div class="stepper-row">
-              <button type="button" class="step-btn" data-target="vpdAirTemp" data-step="-0.5" aria-label="Hava sıcaklığını 0,5 derece azalt">−</button>
-              <input id="vpdAirTemp" class="input input-xl" type="text" inputmode="decimal" autocomplete="off" value="24" aria-describedby="vpdAirHelp">
-              <button type="button" class="step-btn" data-target="vpdAirTemp" data-step="0.5" aria-label="Hava sıcaklığını 0,5 derece artır">+</button>
+            <div class="section-row">
+              <label for="vpdAirTemp" class="field-label">Hava Sıcaklığı (°C)</label>
+              <span id="vpdOptDelta" class="count-pill">26 °C opt.: −1,0 °C</span>
             </div>
-            <span id="vpdAirHelp" class="sr-only">Ondalık sayı girebilirsiniz, virgül veya nokta desteklenir.</span>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" data-target="vpdAirTemp" data-step="-0.5" aria-label="Sıcaklığı yarım derece azalt">−</button>
+              <input id="vpdAirTemp" class="input input-xl" type="text" inputmode="decimal" autocomplete="off" value="25">
+              <button type="button" class="step-btn" data-target="vpdAirTemp" data-step="0.5" aria-label="Sıcaklığı yarım derece artır">+</button>
+            </div>
           </div>
 
           <div class="stepper-field">
             <label for="vpdRh" class="field-label">Bağıl Nem (%)</label>
             <div class="stepper-row">
-              <button type="button" class="step-btn" data-target="vpdRh" data-step="-1" aria-label="Bağıl nemi 1 puan azalt">−</button>
-              <input id="vpdRh" class="input input-xl" type="text" inputmode="decimal" autocomplete="off" value="55">
-              <button type="button" class="step-btn" data-target="vpdRh" data-step="1" aria-label="Bağıl nemi 1 puan artır">+</button>
+              <button type="button" class="step-btn" data-target="vpdRh" data-step="-1" aria-label="Bağıl nemi 1 azalt">−</button>
+              <input id="vpdRh" class="input input-xl" type="text" inputmode="decimal" autocomplete="off" value="65">
+              <button type="button" class="step-btn" data-target="vpdRh" data-step="1" aria-label="Bağıl nemi 1 artır">+</button>
             </div>
           </div>
 
@@ -124,11 +128,11 @@
               <button type="button" id="vpdResetOffset" class="link-btn">Varsayılan (−2 °C)</button>
             </div>
             <div class="stepper-row">
-              <button type="button" class="step-btn" data-target="vpdLeafOffset" data-step="-0.5" aria-label="Yaprak ofsetini 0,5 derece azalt">−</button>
+              <button type="button" class="step-btn" data-target="vpdLeafOffset" data-step="-0.5" aria-label="Yaprak ofsetini 0,5 azalt">−</button>
               <input id="vpdLeafOffset" class="input input-xl" type="text" inputmode="decimal" autocomplete="off" value="-2">
-              <button type="button" class="step-btn" data-target="vpdLeafOffset" data-step="0.5" aria-label="Yaprak ofsetini 0,5 derece artır">+</button>
+              <button type="button" class="step-btn" data-target="vpdLeafOffset" data-step="0.5" aria-label="Yaprak ofsetini 0,5 artır">+</button>
             </div>
-            <p class="hint-text">Örn. yaprak havadan 2 °C serinse <strong>−2</strong> girin (güneş altında yaprak +1 / +3 °C daha sıcak olabilir).</p>
+            <p class="hint-text">Aktif transpirasyonda yaprak genellikle 1–3 °C serindir (−2). Güneş altında ısınabilir (+1/+3).</p>
           </div>
         </div>
 
@@ -137,31 +141,37 @@
           Bu Ölçümü İklim Notu Olarak Kaydet
         </button>
 
-        <!-- Hızlı Referans Tablosu -->
         <details class="card disclosure">
-          <summary class="disclosure-sum">Domates VPD Aralık Referansı</summary>
+          <summary class="disclosure-sum">12 Periyotlu İklim &amp; VPD Referansı (FAO-56)</summary>
           <div class="ref-table-wrap">
             <table class="ref-table">
               <thead>
-                <tr>
-                  <th>Dönem</th>
-                  <th>İdeal (kPa)</th>
-                  <th>Tehlike</th>
-                </tr>
+                <tr><th>Dönem / Durum</th><th>Hedef (kPa)</th><th>Risk / RH</th></tr>
               </thead>
               <tbody>
-                <tr><td>Fide</td><td>0,40 – 0,80</td><td>&lt; 0,25 / &gt; 1,10</td></tr>
-                <tr><td>Vejetatif</td><td>0,80 – 1,10</td><td>&lt; 0,50 / &gt; 1,40</td></tr>
-                <tr><td>Çiçek / Meyve</td><td>1,00 – 1,35</td><td>&lt; 0,70 / &gt; 1,65</td></tr>
+                <tr><td>Yoğuşma riski</td><td>&lt; 0,30</td><td>Botrytis / çiğlenme</td></tr>
+                <tr><td>Fide / Köklendirme</td><td>0,30 – 0,60 (0,80)</td><td>Nazik transpirasyon</td></tr>
+                <tr><td>Vejetatif</td><td>0,80 – 1,00</td><td>~%65–75 RH</td></tr>
+                <tr><td>Çiçek / Meyve</td><td>0,80 – 1,20 (1,50)</td><td>~%50–75 RH, Ca</td></tr>
+                <tr><td>Aşırı stres</td><td>&gt; 1,50 (≥ 2,20)</td><td>Stoma / çatlama</td></tr>
               </tbody>
             </table>
-            <p class="hint-text">Hesaplama Tetens doygun buhar basıncı denklemiyle (yaprak sıcaklığına göre) yapılır.</p>
+            <p class="hint-text">Denklem: <strong>eₛ(T) = 0,6108 × exp(17,27·T / (T+237,3))</strong>. Büyüme modellemesinde domates optimum sıcaklığı ≈ <strong>26 °C</strong>, LAI ışınım sönümleme katsayısı <strong>k = 0,7</strong> referans alınır.</p>
           </div>
         </details>
       </section>
 
       <!-- ===================== 2. SEKME: EC / pH & DRENAJ ===================== -->
       <section id="tab-ec" class="tab-panel" role="tabpanel" aria-labelledby="nav-ec" hidden>
+        <!-- Aktif Ortam & Sistem Şeridi -->
+        <button type="button" id="ecContextBar" class="context-bar">
+          <div class="context-bar-main">
+            <strong id="ecCtxTitle">Kokopit · Bahar / Normal</strong>
+            <span id="ecCtxSub">Hedef Drenaj: %20–30 · Kapalı Sistem</span>
+          </div>
+          <span class="context-action">Ortam Değiştir</span>
+        </button>
+
         <form id="ecForm" class="card" novalidate>
           <div id="ecEditBanner" class="edit-banner" hidden>
             <span>Düzenleme modundasınız</span>
@@ -176,15 +186,20 @@
             <input id="ecTimestamp" class="input" type="datetime-local" required>
           </div>
 
-          <div class="form-group">
-            <label for="ecLocation" class="field-label">Sera Bölümü / Sıra</label>
-            <input id="ecLocation" class="input" type="text" placeholder="Örn: Tünel 1 - Sıra 3" maxlength="80" required autocomplete="off">
-            <div id="ecRecentLocs" class="chip-strip" aria-label="Son kullanılan konumlar"></div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ecLocation" class="field-label">Bölüm / Sıra</label>
+              <input id="ecLocation" class="input" type="text" placeholder="Blok A - Sıra 4" maxlength="80" required autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="ecRadiation" class="field-label">Radyasyon (J/cm²)</label>
+              <input id="ecRadiation" class="input input-num" type="text" inputmode="decimal" placeholder="Ops. 1200">
+            </div>
           </div>
+          <div id="ecRecentLocs" class="chip-strip chip-mt-neg" aria-label="Son kullanılan konumlar"></div>
 
-          <!-- Verilen Besin Suyu -->
           <fieldset class="fieldset">
-            <legend class="fieldset-legend">Verilen Su (Damlatıcı)</legend>
+            <legend class="fieldset-legend">Verilen Su (I — Damlatıcı)</legend>
             <div class="grid-3">
               <div class="form-group no-mb">
                 <label for="ecWaterIn" class="field-label-sm">Miktar (L)</label>
@@ -201,9 +216,8 @@
             </div>
           </fieldset>
 
-          <!-- Drenaj Suyu -->
           <fieldset class="fieldset">
-            <legend class="fieldset-legend">Drenaj (Çıkış)</legend>
+            <legend id="ecDrainLegend" class="fieldset-legend">Drenaj (D — Çıkış)</legend>
             <div class="grid-3">
               <div class="form-group no-mb">
                 <label for="ecDrainL" class="field-label-sm">Miktar (L)</label>
@@ -222,17 +236,20 @@
 
           <div class="form-group">
             <label for="ecNote" class="field-label">Kısa Not (İsteğe Bağlı)</label>
-            <input id="ecNote" class="input" type="text" placeholder="Örn: Sabah ilk ölçüm, güneşli" maxlength="240">
+            <input id="ecNote" class="input" type="text" placeholder="Örn: Pulse sıklığı kontrol edildi" maxlength="240">
           </div>
 
-          <!-- Canlı Hesaplama Önizlemesi -->
-          <div id="ecPreview" class="live-preview" aria-live="polite">
+          <div id="ecPreview" class="live-preview preview-4" aria-live="polite">
             <div class="preview-item">
-              <span class="preview-label">Drenaj Oranı</span>
+              <span class="preview-label">Drenaj %</span>
               <strong id="prevDrainPct" class="preview-val">—</strong>
             </div>
             <div class="preview-item">
-              <span class="preview-label">Drenaj − Giriş EC</span>
+              <span class="preview-label">ET (I−D)</span>
+              <strong id="prevEtL" class="preview-val">—</strong>
+            </div>
+            <div class="preview-item">
+              <span class="preview-label">Drenaj−Giriş</span>
               <strong id="prevEcDelta" class="preview-val">—</strong>
             </div>
             <div class="preview-item">
@@ -247,7 +264,6 @@
           </button>
         </form>
 
-        <!-- Kayıt Listesi -->
         <div class="list-header">
           <h2 class="section-heading">Kayıtlı Ölçümler</h2>
           <span id="ecCountBadge" class="count-pill">0 kayıt</span>
@@ -255,7 +271,308 @@
         <div id="ecList" class="record-list"></div>
       </section>
 
-      <!-- ===================== 3. SEKME: GÖZLEM NOTLARI ===================== -->
+      <!-- ===================== 3. SEKME: MÜHENDİS HESAPLARI ===================== -->
+      <section id="tab-calc" class="tab-panel" role="tabpanel" aria-labelledby="nav-calc" hidden>
+        <div class="subtab-strip" role="tablist" aria-label="Mühendislik hesaplayıcıları">
+          <button type="button" class="subtab-btn is-active" data-calc-tab="stock">A–B Stok</button>
+          <button type="button" class="subtab-btn" data-calc-tab="water">Su &amp; Asit</button>
+          <button type="button" class="subtab-btn" data-calc-tab="cu">Sulama/CU</button>
+          <button type="button" class="subtab-btn" data-calc-tab="econ">Verim</button>
+        </div>
+
+        <!-- 3A. A-B Stok Tankı & Enjektör -->
+        <div id="calc-stock" class="calc-panel">
+          <div class="card">
+            <div class="section-row">
+              <h2 class="card-title no-mb">A–B Stok Tankı Formülasyonu</h2>
+              <span id="stockTankBadge" class="tag tag-neutral">A / B</span>
+            </div>
+            <p class="hint-text" style="margin:0 0 10px">Ca ile sülfat/fosfat çökmesini önlemek için 100× ayrı A ve B tankları kullanılır. Referans hedef EC: <strong>2,60 mS/cm</strong>.</p>
+
+            <div class="form-group">
+              <label for="stockPreset" class="field-label">Besin Elementi / Gübre</label>
+              <select id="stockPreset" class="input select-input"></select>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="stockUnit" class="field-label">Giriş Birimi</label>
+                <select id="stockUnit" class="input select-input">
+                  <option value="ppm">ppm (mg/L)</option>
+                  <option value="mmol">mmol/L</option>
+                  <option value="umol">µmol/L</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="stockTarget" class="field-label">Hedef Derişim</label>
+                <input id="stockTarget" class="input input-num" type="text" inputmode="decimal" value="150">
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group no-mb">
+                <label for="stockFa" class="field-label-sm">FA (g/mol)</label>
+                <input id="stockFa" class="input input-num" type="text" inputmode="decimal" value="14,01">
+              </div>
+              <div class="form-group no-mb">
+                <label for="stockK" class="field-label-sm">Faktör (×)</label>
+                <input id="stockK" class="input input-num" type="text" inputmode="decimal" value="100">
+              </div>
+              <div class="form-group no-mb">
+                <label for="stockTankL" class="field-label-sm">Tank (L)</label>
+                <input id="stockTankL" class="input input-num" type="text" inputmode="decimal" value="1000">
+              </div>
+            </div>
+
+            <div id="stockResult" class="result-grid"></div>
+            <p id="stockHint" class="hint-text"></p>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Fertigasyon Enjektör &amp; Günlük Tüketim</h2>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="injQ" class="field-label-sm">Ana Debi Q (L/sa)</label>
+                <input id="injQ" class="input input-num" type="text" inputmode="decimal" value="10000">
+              </div>
+              <div class="form-group">
+                <label for="injC" class="field-label-sm">Hedef C (mg/L = ppm)</label>
+                <input id="injC" class="input input-num" type="text" inputmode="decimal" value="150">
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group no-mb">
+                <label for="injRatio" class="field-label-sm">Besin Oranı (%)</label>
+                <input id="injRatio" class="input input-num" type="text" inputmode="decimal" value="15">
+              </div>
+              <div class="form-group no-mb">
+                <label for="injR" class="field-label-sm">Seyreltme (R)</label>
+                <input id="injR" class="input input-num" type="text" inputmode="decimal" value="100">
+              </div>
+              <div class="form-group no-mb">
+                <label for="injTime" class="field-label-sm">Süre (saat)</label>
+                <input id="injTime" class="input input-num" type="text" inputmode="decimal" value="4">
+              </div>
+            </div>
+            <div id="injResult" class="result-grid"></div>
+            <p class="hint-text">Formül: <strong>ṁ = Q·C / oran</strong>, <strong>q = Q / R</strong>, <strong>cₛₜₒₖ = ṁ / q</strong>, <strong>V = q·t</strong>.</p>
+          </div>
+        </div>
+
+        <!-- 3B. Su Kalitesi, Na/Cl ve Asit Nötralizasyonu -->
+        <div id="calc-water" class="calc-panel" hidden>
+          <div class="card">
+            <div class="section-row">
+              <h2 class="card-title no-mb">Ham Su &amp; Kök Na⁺ / Cl⁻ Kontrolü</h2>
+            </div>
+            <div class="segmented seg-mt" role="group" aria-label="Su sistemi tipi">
+              <button type="button" class="seg-btn" data-wsys="acik">Açık</button>
+              <button type="button" class="seg-btn" data-wsys="sinirli">Sınırlı</button>
+              <button type="button" class="seg-btn is-active" data-wsys="kapali">Kapalı</button>
+            </div>
+            <p id="wsysNote" class="hint-text"></p>
+
+            <fieldset class="fieldset" style="margin-top:10px">
+              <legend class="fieldset-legend">Ham Su Analizi</legend>
+              <div class="grid-3">
+                <div class="form-group no-mb">
+                  <label for="wqRawEc" class="field-label-sm">EC (mS/cm)</label>
+                  <input id="wqRawEc" class="input input-num" type="text" inputmode="decimal" value="0,45">
+                </div>
+                <div class="form-group no-mb">
+                  <label for="wqRawNa" class="field-label-sm">Na⁺ (mmol/L)</label>
+                  <input id="wqRawNa" class="input input-num" type="text" inputmode="decimal" value="0,60">
+                </div>
+                <div class="form-group no-mb">
+                  <label for="wqRawCl" class="field-label-sm">Cl⁻ (mmol/L)</label>
+                  <input id="wqRawCl" class="input input-num" type="text" inputmode="decimal" value="0,80">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Kök Bölgesi / Drenaj (Domates Eşiği)</legend>
+              <div class="grid-2">
+                <div class="form-group no-mb">
+                  <label for="wqRootNa" class="field-label-sm">Na⁺ (mmol/L, maks 15)</label>
+                  <input id="wqRootNa" class="input input-num" type="text" inputmode="decimal" value="9,5">
+                </div>
+                <div class="form-group no-mb">
+                  <label for="wqRootCl" class="field-label-sm">Cl⁻ (mmol/L)</label>
+                  <input id="wqRootCl" class="input input-num" type="text" inputmode="decimal" value="10,0">
+                </div>
+              </div>
+            </fieldset>
+
+            <div id="wqChecks" class="check-list"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Bikarbonat (HCO₃⁻) Asit Nötralizasyonu</h2>
+            <div class="form-group">
+              <label for="acidType" class="field-label">Ticari Asit Seçimi</label>
+              <select id="acidType" class="input select-input">
+                <option value="hno3_65">Nitrik Asit (HNO₃ %65, ρ=1,40)</option>
+                <option value="hno3_67">Nitrik Asit (HNO₃ %67, ρ=1,41)</option>
+                <option value="h3po4_85">Fosforik Asit (H₃PO₄ %85, ρ=1,69)</option>
+                <option value="custom">Özel Asit</option>
+              </select>
+            </div>
+
+            <div id="customAcidRow" class="grid-3" hidden>
+              <div class="form-group">
+                <label for="acidEw" class="field-label-sm">EW (g/eq)</label>
+                <input id="acidEw" class="input input-num" type="text" inputmode="decimal" value="63,01">
+              </div>
+              <div class="form-group">
+                <label for="acidPurity" class="field-label-sm">Saflık (0–1)</label>
+                <input id="acidPurity" class="input input-num" type="text" inputmode="decimal" value="0,65">
+              </div>
+              <div class="form-group">
+                <label for="acidDensity" class="field-label-sm">ρ (kg/L)</label>
+                <input id="acidDensity" class="input input-num" type="text" inputmode="decimal" value="1,40">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="acidQ" class="field-label-sm">Su Debisi Q (L/saat)</label>
+                <input id="acidQ" class="input input-num" type="text" inputmode="decimal" value="3800">
+              </div>
+              <div class="form-group">
+                <label for="acidMargin" class="field-label-sm">Fazla Dozaj (%)</label>
+                <input id="acidMargin" class="input input-num" type="text" inputmode="decimal" value="0">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group no-mb">
+                <label for="acidHco3Raw" class="field-label-sm">Ham HCO₃⁻ (mmol/L)</label>
+                <input id="acidHco3Raw" class="input input-num" type="text" inputmode="decimal" value="8,0">
+              </div>
+              <div class="form-group no-mb">
+                <label for="acidHco3Target" class="field-label-sm">Hedef HCO₃⁻ (mmol/L)</label>
+                <input id="acidHco3Target" class="input input-num" type="text" inputmode="decimal" value="6,0">
+              </div>
+            </div>
+
+            <div id="acidResult" class="result-grid"></div>
+            <p class="hint-text">Asitten gelen <strong>N</strong> veya <strong>P</strong> miktarını gübre reçetesinden düşmeyi unutmayın. Referans: 3.800 L suya 100 cm³ %67 HNO₃ ≈ 5,4 ppm N ekler.</p>
+          </div>
+        </div>
+
+        <!-- 3C. Radyasyon Sulama & Damlatıcı CU -->
+        <div id="calc-cu" class="calc-panel" hidden>
+          <div class="card">
+            <div class="section-row">
+              <h2 class="card-title no-mb">Radyasyon Temelli Pulse Sulama</h2>
+              <span id="radSubBadge" class="tag tag-neutral">Kokopit</span>
+            </div>
+            <p class="hint-text" style="margin:0 0 10px">Kapalı sera kütle dengesi: <strong>ΔS = I − ET − D</strong> (P = 0, R = 0). Hedef drenaj aktif ortam ve mevsime göre otomatik gelir.</p>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="radTotal" class="field-label-sm">Günlük Radyasyon (J/cm²)</label>
+                <input id="radTotal" class="input input-num" type="text" inputmode="decimal" value="1200">
+              </div>
+              <div class="form-group">
+                <label for="radMlPerJ" class="field-label-sm">Tüketim (mL / J·cm²)</label>
+                <input id="radMlPerJ" class="input input-num" type="text" inputmode="decimal" value="1,2">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group no-mb">
+                <label for="radPulseMl" class="field-label-sm">Darbe Hacmi (mL/bitki)</label>
+                <input id="radPulseMl" class="input input-num" type="text" inputmode="decimal" value="100">
+              </div>
+              <div class="form-group no-mb">
+                <label for="radDrainPct" class="field-label-sm">Hedef Drenaj (%)</label>
+                <input id="radDrainPct" class="input input-num" type="text" inputmode="decimal" value="25">
+              </div>
+            </div>
+            <div id="radResult" class="result-grid"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Damlatıcı Eş Dağılım Katsayısı (CU)</h2>
+            <div class="form-group">
+              <label for="cuInputs" class="field-label">Ölçülen Damlatıcı Hacimleri (mL, boşluk veya noktalı virgül ile)</label>
+              <textarea id="cuInputs" class="input textarea" rows="2">120; 118; 125; 115; 122; 119; 121; 116</textarea>
+            </div>
+            <div id="cuResult" class="result-grid"></div>
+            <p class="hint-text">Literatür topraksız sera referansı: CU <strong>%88,71 – 96,76</strong> (düzeltilmiş CU: %89,65 – 96,44).</p>
+            <button type="button" id="cuSaveNoteBtn" class="btn btn-secondary btn-block" style="margin-top:10px">CU Testini Sulama Notuna Aktar</button>
+          </div>
+        </div>
+
+        <!-- 3D. Verim, İşçilik, Bombus & Kalite -->
+        <div id="calc-econ" class="calc-panel" hidden>
+          <div class="card">
+            <h2 class="card-title">Verim, İşçilik, Bombus &amp; CO₂ Planı</h2>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="ecArea" class="field-label-sm">Sera Alanı (m²)</label>
+                <input id="ecArea" class="input input-num" type="text" inputmode="decimal" value="79400">
+              </div>
+              <div class="form-group">
+                <label for="ecYield" class="field-label-sm">Verim (kg/m²)</label>
+                <input id="ecYield" class="input input-num" type="text" inputmode="decimal" value="26">
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group no-mb">
+                <label for="ecPrice" class="field-label-sm">Fiyat ($/kg)</label>
+                <input id="ecPrice" class="input input-num" type="text" inputmode="decimal" value="1,00">
+              </div>
+              <div class="form-group no-mb">
+                <label for="ecCo2" class="field-label-sm">CO₂ (kg/m²/y)</label>
+                <input id="ecCo2" class="input input-num" type="text" inputmode="decimal" value="22,5">
+              </div>
+              <div class="form-group no-mb">
+                <label for="ecLabor" class="field-label-sm">İşçilik (−%)</label>
+                <input id="ecLabor" class="input input-num" type="text" inputmode="decimal" value="34">
+              </div>
+            </div>
+            <div id="econResult" class="result-grid"></div>
+            <p class="hint-text">Sultan Sera kamuya açık referans: 2015–16 kışlık <strong>25–27 kg/m²</strong>, işçilikte <strong>%34 düşüş</strong>, sezon arası ≈ <strong>25 gün</strong> bakım, yatırım ≈ 80 $/m². CO₂ dozajlaması kamuya açık kaynaklarda doğrulanmamıştır.</p>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Hızlı Meyve Kalite Kaydı (Brix / Asitlik)</h2>
+            <div class="grid-3">
+              <div class="form-group no-mb">
+                <label for="qBrix" class="field-label-sm">Brix (°Bx)</label>
+                <input id="qBrix" class="input input-num" type="text" inputmode="decimal" placeholder="5,4">
+              </div>
+              <div class="form-group no-mb">
+                <label for="qAcid" class="field-label-sm">Asitlik (%)</label>
+                <input id="qAcid" class="input input-num" type="text" inputmode="decimal" placeholder="0,45">
+              </div>
+              <div class="form-group no-mb">
+                <label for="qShelf" class="field-label-sm">Raf Ömrü (gün)</label>
+                <input id="qShelf" class="input input-num" type="text" inputmode="decimal" placeholder="14">
+              </div>
+            </div>
+            <button type="button" id="saveQualityNoteBtn" class="btn btn-secondary btn-block" style="margin-top:10px">Kalite Ölçümünü Nota Aktar</button>
+          </div>
+
+          <details class="card disclosure">
+            <summary class="disclosure-sum">Doğrulanacak Tesis İçi Veriler (Kontrol Listesi)</summary>
+            <div class="danger-actions">
+              <p class="hint-text" style="margin:0">Açık kaynaklarda paylaşılmadığı için tesiste ilk gün teyit edilip <strong>Ortam Ayarları</strong> içinden kaydedilebilen teknik bilgiler:</p>
+              <ul class="plain-list">
+                <li>Dora-2 JES giriş–dönüş sıcaklıkları (°C), akış debisi ve net ısıtma gücü (MWt)</li>
+                <li>İklimlendirme &amp; sulama otomasyon bilgisayarının marka/modeli</li>
+                <li>Ham su iyon analizi, ters osmoz (RO) / UV hattı ve aktif substrat tipi/hacmi</li>
+                <li>Aktif CO₂ dozajlama uygulaması, kaynak yapısı ve yıllık tüketim</li>
+              </ul>
+              <button type="button" class="btn btn-sm btn-primary-outline" id="openFacilityFromEcon">Tesis Profilini Aç &amp; Düzenle</button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ===================== 4. SEKME: GÖZLEM NOTLARI ===================== -->
       <section id="tab-notes" class="tab-panel" role="tabpanel" aria-labelledby="nav-notes" hidden>
         <form id="noteForm" class="card" novalidate>
           <div id="noteEditBanner" class="edit-banner" hidden>
@@ -265,11 +582,13 @@
 
           <div class="form-group">
             <span class="field-label">Kategori</span>
-            <div id="noteCatGroup" class="cat-grid" role="group" aria-label="Gözlem kategorisi">
+            <div id="noteCatGroup" class="cat-grid cat-grid-3" role="group" aria-label="Gözlem kategorisi">
               <button type="button" class="cat-btn cat-pest is-active" data-cat="Hastalık/Zararlı">Hastalık / Zararlı</button>
               <button type="button" class="cat-btn cat-climate" data-cat="İklim">İklim</button>
               <button type="button" class="cat-btn cat-irrigation" data-cat="Sulama">Sulama</button>
               <button type="button" class="cat-btn cat-maintenance" data-cat="Bakım">Bakım</button>
+              <button type="button" class="cat-btn cat-quality" data-cat="Kalite/Hasat">Kalite / Hasat</button>
+              <button type="button" class="cat-btn cat-facility" data-cat="Tesis/Enerji">Tesis / Enerji</button>
             </div>
           </div>
 
@@ -282,14 +601,14 @@
           </div>
 
           <div class="form-group">
-            <label for="noteLocation" class="field-label">Konum (Sıra / Tünel)</label>
-            <input id="noteLocation" class="input" type="text" placeholder="Örn: Tünel 1 - Sıra 7" maxlength="80" required autocomplete="off">
+            <label for="noteLocation" class="field-label">Konum (Blok / Sıra / Tünel)</label>
+            <input id="noteLocation" class="input" type="text" placeholder="Örn: Blok B - Sıra 7" maxlength="80" required autocomplete="off">
             <div id="noteRecentLocs" class="chip-strip" aria-label="Son kullanılan konumlar"></div>
           </div>
 
           <div class="form-group">
             <label for="noteDesc" class="field-label">Kısa Açıklama</label>
-            <textarea id="noteDesc" class="input textarea" rows="3" placeholder="Gördüğünüz durumu veya yapılan işlemi kısaca yazın..." maxlength="800" required></textarea>
+            <textarea id="noteDesc" class="input textarea" rows="3" placeholder="Gördüğünüz durumu veya yapılan işlemi kısaca yazın..." maxlength="1000" required></textarea>
             <div id="noteQuickTags" class="chip-strip chip-strip-wrap" aria-label="Hızlı etiketler"></div>
           </div>
 
@@ -316,17 +635,19 @@
           <button type="button" class="filter-chip" data-note-filter="İklim">İklim</button>
           <button type="button" class="filter-chip" data-note-filter="Sulama">Sulama</button>
           <button type="button" class="filter-chip" data-note-filter="Bakım">Bakım</button>
+          <button type="button" class="filter-chip" data-note-filter="Kalite/Hasat">Kalite</button>
+          <button type="button" class="filter-chip" data-note-filter="Tesis/Enerji">Tesis</button>
         </div>
 
         <div id="noteList" class="record-list"></div>
       </section>
 
-      <!-- ===================== 4. SEKME: RAPOR / DIŞA AKTAR ===================== -->
+      <!-- ===================== 5. SEKME: RAPOR / DIŞA AKTAR ===================== -->
       <section id="tab-report" class="tab-panel" role="tabpanel" aria-labelledby="nav-report" hidden>
-        <!-- Dönem Seçimi & Özet Kartları -->
         <div class="card compact-card">
           <div class="section-row">
             <span class="field-label">Rapor Dönemi</span>
+            <span id="reportFacPill" class="target-pill">79,4 da · Kokopit</span>
           </div>
           <div class="segmented" role="group" aria-label="Rapor dönemi">
             <button type="button" class="seg-btn" data-period="today">Bugün</button>
@@ -350,7 +671,6 @@
           </div>
         </div>
 
-        <!-- Dışa Aktarma -->
         <div class="card">
           <h2 class="card-title">Dışa Aktar ve Yedekle</h2>
           <button type="button" id="downloadCsvBtn" class="btn btn-primary btn-block">
@@ -371,10 +691,9 @@
               <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
             </label>
           </div>
-          <p class="hint-text">Tüm veriler telefonunuzun tarayıcısında (LocalStorage) saklanır. İnternet gerekmez.</p>
+          <p class="hint-text">CSV dosyası ortam (substrat), mevsim, radyasyon ve ET (I−D) sütunlarını içerir. Tüm veriler cihazınızda (LocalStorage) saklanır.</p>
         </div>
 
-        <!-- Staj Defteri Özeti -->
         <div class="card">
           <div class="section-row">
             <h2 class="card-title no-mb">Staj Defteri Özeti</h2>
@@ -383,7 +702,6 @@
           <pre id="summaryBox" class="summary-box"></pre>
         </div>
 
-        <!-- Kronolojik Birleşik Kayıtlar -->
         <div class="list-header">
           <h2 class="section-heading">Kronolojik Kayıtlar</h2>
           <button type="button" id="sortToggleBtn" class="mini-pill">Yeni → Eski</button>
@@ -395,58 +713,153 @@
         </div>
         <div id="reportList" class="record-list"></div>
 
-        <!-- Veri Yönetimi -->
         <details class="card disclosure danger-zone">
           <summary class="disclosure-sum">Veri Yönetimi (Örnek Veri / Temizle)</summary>
           <div class="danger-actions">
-            <button type="button" id="loadDemoBtn" class="btn btn-secondary btn-block">Örnek Staj Verisi Yükle</button>
+            <button type="button" id="loadDemoBtn" class="btn btn-secondary btn-block">Örnek Çoklu-Ortam Verisi Yükle</button>
             <button type="button" id="clearAllBtn" class="btn btn-danger-outline btn-block">Tüm Kayıtları Sil</button>
-            <p class="hint-text">Örnek veriler uygulamayı hızlıca denemek içindir. Silme işlemi geri alınamaz; öncesinde JSON yedek almanız önerilir.</p>
+            <p class="hint-text">Silme işlemi geri alınamaz; öncesinde JSON yedek almanız önerilir.</p>
           </div>
         </details>
       </section>
     </main>
 
-    <!-- Alt Menü (4 Sekme — Tek Elle Erişim) -->
-    <nav class="bottom-nav" aria-label="Ana menü">
+    <!-- Alt Menü (5 Sekme — Tek Elle Erişim) -->
+    <nav class="bottom-nav bottom-nav-5" aria-label="Ana menü">
       <button type="button" id="nav-vpd" class="nav-btn is-active" role="tab" aria-selected="true" aria-controls="tab-vpd" data-tab="vpd">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
-          </svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
         </span>
         <span class="nav-label">VPD</span>
       </button>
 
       <button type="button" id="nav-ec" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-ec" data-tab="ec">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-          </svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
         </span>
         <span class="nav-label">EC / pH</span>
       </button>
 
+      <button type="button" id="nav-calc" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-calc" data-tab="calc">
+        <span class="nav-icon-wrap">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>
+        </span>
+        <span class="nav-label">Hesap</span>
+      </button>
+
       <button type="button" id="nav-notes" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-notes" data-tab="notes">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <path d="M14 2v6h6M8 13h8M8 17h5"/>
-          </svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
         </span>
         <span class="nav-label">Notlar</span>
       </button>
 
       <button type="button" id="nav-report" class="nav-btn" role="tab" aria-selected="false" aria-controls="tab-report" data-tab="report">
         <span class="nav-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 3v18h18"/>
-            <path d="M7 15l4-4 3 3 5-6"/>
-          </svg>
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
         </span>
         <span class="nav-label">Rapor</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Topraksız Tarım Ortamı & Tesis Ayarları Modalı -->
+  <div id="facilityModal" class="modal-backdrop modal-sheet" role="dialog" aria-modal="true" aria-labelledby="facTitle" hidden>
+    <div class="modal-card modal-scroll">
+      <div class="section-row" style="margin-bottom:10px">
+        <h3 id="facTitle" class="modal-title no-mb">Ortam &amp; Tesis Ayarları</h3>
+        <button type="button" id="closeFacilityBtn" class="mini-pill">Kapat</button>
+      </div>
+
+      <span class="field-label">Topraksız Tarım Ortamı (Substrat)</span>
+      <div id="subGrid" class="sub-grid" role="group" aria-label="Topraksız tarım ortamı seçimi"></div>
+      <div id="subInfoBox" class="info-box"></div>
+
+      <!-- Özel Ortam Alanları -->
+      <div id="customSubFields" class="fieldset" style="margin-top:10px" hidden>
+        <div class="form-group">
+          <label for="csName" class="field-label-sm">Özel Ortam Adı</label>
+          <input id="csName" class="input" type="text" placeholder="Örn: Kokopit + Perlit (70:30)" maxlength="60">
+        </div>
+        <div class="grid-3">
+          <div class="form-group no-mb">
+            <label for="csDrainMin" class="field-label-sm">Drenaj Min %</label>
+            <input id="csDrainMin" class="input input-num" type="text" inputmode="decimal" value="20">
+          </div>
+          <div class="form-group no-mb">
+            <label for="csDrainMax" class="field-label-sm">Drenaj Maks %</label>
+            <input id="csDrainMax" class="input input-num" type="text" inputmode="decimal" value="30">
+          </div>
+          <div class="form-group no-mb">
+            <label for="csEcDelta" class="field-label-sm">ΔEC Uyarı</label>
+            <input id="csEcDelta" class="input input-num" type="text" inputmode="decimal" value="1,5">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px">
+          <div class="form-group no-mb">
+            <label for="csPhIn" class="field-label-sm">Giriş pH (min–maks)</label>
+            <input id="csPhIn" class="input input-num" type="text" placeholder="5,5-6,0" value="5,5-6,0">
+          </div>
+          <div class="form-group no-mb">
+            <label for="csPhDrain" class="field-label-sm">Drenaj pH (min–maks)</label>
+            <input id="csPhDrain" class="input input-num" type="text" placeholder="5,5-6,5" value="5,5-6,5">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:12px">
+        <span class="field-label">Mevsim / Radyasyon Modu (Hedef Drenaj)</span>
+        <div class="segmented" role="group" aria-label="Mevsim seçimi">
+          <button type="button" class="seg-btn" data-season="kis">Kış</button>
+          <button type="button" class="seg-btn is-active" data-season="bahar">Bahar</button>
+          <button type="button" class="seg-btn" data-season="yaz">Yaz</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <span class="field-label">Su Sistemi Tipi (Na⁺ / Cl⁻ Limitleri)</span>
+        <div class="segmented" role="group" aria-label="Su sistemi tipi">
+          <button type="button" class="seg-btn" data-fac-sys="acik">Açık</button>
+          <button type="button" class="seg-btn" data-fac-sys="sinirli">Sınırlı</button>
+          <button type="button" class="seg-btn is-active" data-fac-sys="kapali">Kapalı</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="facName" class="field-label-sm">Tesis Adı</label>
+          <input id="facName" class="input" type="text" value="Sultan Sera" maxlength="80">
+        </div>
+        <div class="form-group">
+          <label for="facArea" class="field-label-sm">Alan (m²)</label>
+          <input id="facArea" class="input input-num" type="text" inputmode="decimal" value="79400">
+        </div>
+      </div>
+
+      <details class="card disclosure" style="margin-bottom:12px">
+        <summary class="disclosure-sum">Doğrulanacak Tesis İçi Veriler</summary>
+        <div class="danger-actions">
+          <div class="form-group no-mb">
+            <label for="unGeo" class="field-label-sm">Dora-2 JES Sıcaklık / Debi / MWt</label>
+            <input id="unGeo" class="input" type="text" placeholder="İşletmede doğrulanıp girilecek" maxlength="120">
+          </div>
+          <div class="form-group no-mb">
+            <label for="unAuto" class="field-label-sm">İklim / Sulama Otomasyon Markası</label>
+            <input id="unAuto" class="input" type="text" placeholder="Örn: Priva / Hoogendoorn vb." maxlength="120">
+          </div>
+          <div class="form-group no-mb">
+            <label for="unRo" class="field-label-sm">Ham Su / RO / UV Geri Dönüşüm Oranı</label>
+            <input id="unRo" class="input" type="text" placeholder="Örn: RO %85, UV dezenfeksiyon" maxlength="120">
+          </div>
+          <div class="form-group no-mb">
+            <label for="unCo2" class="field-label-sm">Aktif CO₂ Dozajlama &amp; Kaynak</label>
+            <input id="unCo2" class="input" type="text" placeholder="Var / yok, tüketim bilgisi" maxlength="120">
+          </div>
+        </div>
+      </details>
+
+      <button type="button" id="saveFacilityBtn" class="btn btn-primary btn-block">Ortam ve Tesis Ayarlarını Kaydet</button>
+    </div>
   </div>
 
   <!-- Toast Bildirimi -->

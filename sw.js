@@ -1,5 +1,5 @@
 /* SeraNot Service Worker — Çevrimdışı Öncelikli Uygulama Kabuğu */
-const CACHE_NAME = 'seranot-v1.0.1';
+const CACHE_NAME = 'seranot-v2.0.2';
 const APP_ASSETS = [
   './',
   './index.html',
